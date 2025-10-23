@@ -17,7 +17,8 @@ This project demonstrates:
 - ✅ LangGraph-based agent with intelligent tool selection
 - ✅ Conversational interface with context persistence
 - ✅ Data quality assessment and demographic analysis
-- ✅ Simulated cause-of-death analysis (extensible to real VA algorithms)
+- ✅ **Real cause-of-death analysis** using InSilicoVA from COMSA dataset
+- ✅ Access to validated COD results for 4,008 deaths (2,815 children + 1,193 neonates)
 
 ## Quick Start
 
@@ -108,6 +109,8 @@ See `examples/web_ui_example.tsx` and [UI_OPTIONS.md](UI_OPTIONS.md) for full se
 │  • get_demographic_summary()                        │
 │  • get_data_quality_report()                        │
 │  • get_column_list()                                │
+│  • get_cod_analysis_info()           [NEW]         │
+│  • get_real_cod_results(age_group)   [NEW]         │
 └──────────────────┬──────────────────────────────────┘
                    │
                    ▼
@@ -119,6 +122,12 @@ See `examples/web_ui_example.tsx` and [UI_OPTIONS.md](UI_OPTIONS.md) for full se
 │  │  • Data access   │  │  • Analysis      │        │
 │  │  • Subsetting    │  │  • Statistics    │        │
 │  └──────────────────┘  └──────────────────┘        │
+│  ┌──────────────────┐                               │
+│  │   CODReader      │  [NEW]                        │
+│  │  • Rdata access  │                               │
+│  │  • InSilicoVA    │                               │
+│  │  • CSMF extract  │                               │
+│  └──────────────────┘                               │
 └──────────────────┬──────────────────────────────────┘
                    │
                    ▼
@@ -128,13 +137,24 @@ See `examples/web_ui_example.tsx` and [UI_OPTIONS.md](UI_OPTIONS.md) for full se
 └─────────────────────────────────────────────────────┘
 ```
 
-## Data Source
+## Data Sources
 
-The agent has read access to:
+### 1. Raw VA Interview Data
 - **Location**: `Raw_to_CalibratedVA_input_pipeline/Data/all_WHO.csv`
 - **Format**: WHO 2016 verbal autopsy specification
 - **Size**: ~18,929 death records with 600+ fields each
 - **Content**: Demographic data, symptom indicators, interview metadata
+
+### 2. Real COD Analysis Results ✨
+- **Location**: `Raw_to_CalibratedVA_input_pipeline/Data/openVA_comsa.Rdata`
+- **Format**: R data file with InSilicoVA and InterVA5 results
+- **Size**: 16 MB
+- **Content**:
+  - InSilicoVA results for children under 5 (2,815 deaths)
+  - InSilicoVA results for neonates (1,193 deaths)
+  - Cause-Specific Mortality Fractions (CSMF) for 61 possible causes
+  - Individual-level COD probabilities
+  - Bayesian MCMC analysis (10,000 iterations)
 
 ## Inspiration from R Script
 

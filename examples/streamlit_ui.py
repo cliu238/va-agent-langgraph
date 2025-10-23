@@ -121,10 +121,19 @@ if not st.session_state.messages:
 
     with st.expander("💡 Example Questions"):
         st.markdown("""
+        **Dataset Exploration:**
         - What information can you tell me about the WHO dataset?
         - Read 5 sample records and summarize them
-        - Analyze 100 records and determine the top causes of death
         - What is the data quality like?
         - Show me demographic statistics
+
+        **Real COD Analysis (InSilicoVA Results):**
+        - Show me the real cause of death analysis results for children under 5
+        - What are the top causes of death for neonates based on real analysis?
+        - What COD analysis results are available?
+        - Compare the leading causes of death between children and neonates
+
+        **Basic Analysis:**
+        - Analyze 100 records and determine the top causes of death
         - How many neonatal deaths are in the first 500 records?
         """)

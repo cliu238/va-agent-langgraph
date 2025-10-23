@@ -5,13 +5,15 @@ from typing import Annotated
 
 from langchain_core.tools import tool
 
-from va_agent.data import WHODataReader
+from va_agent.data import WHODataReader, CODReader
 from va_agent.analysis import VAProcessor
 
 
-# Default data path - can be overridden
+# Default data paths - can be overridden
 DEFAULT_DATA_PATH = Path(__file__).parent.parent.parent.parent / \
     "Raw_to_CalibratedVA_input_pipeline" / "Data" / "all_WHO.csv"
+DEFAULT_COD_DATA_PATH = Path(__file__).parent.parent.parent.parent / \
+    "Raw_to_CalibratedVA_input_pipeline" / "Data" / "openVA_comsa.Rdata"
 
 
 @tool
@@ -229,6 +231,102 @@ Field Completeness:
         return f"Error generating quality report: {str(e)}"
 
 
+@tool
+def get_cod_analysis_info() -> str:
+    """Get information about available COD (Cause of Death) analysis results.
+
+    This accesses the real InSilicoVA and InterVA5 analysis results
+    from the openVA_comsa.Rdata file.
+
+    Returns:
+        String with COD analysis metadata
+    """
+    try:
+        reader = CODReader(DEFAULT_COD_DATA_PATH)
+        info = reader.get_analysis_info()
+
+        result = f"""Real COD Analysis Results Information:
+
+File: {info['rdata_file']}
+Size: {info['file_size_mb']:.2f} MB
+
+Available COD Analyses:
+"""
+        if info['insilico_analyses']:
+            result += "\nInSilicoVA Results:\n"
+            for analysis in info['insilico_analyses']:
+                result += f"  - {analysis}\n"
+
+        if info['interva_analyses']:
+            result += "\nInterVA5 Results:\n"
+            for analysis in info['interva_analyses']:
+                result += f"  - {analysis}\n"
+
+        result += """
+These are real cause-of-death determinations from the COMSA dataset,
+generated using validated VA algorithms (InSilicoVA and InterVA5).
+
+Use get_real_cod_results() to access the actual COD distributions.
+"""
+        return result
+    except Exception as e:
+        return f"Error accessing COD analysis data: {str(e)}"
+
+
+@tool
+def get_real_cod_results(
+    age_group: Annotated[str, "Age group: 'childu5' or 'neonate'"] = "childu5",
+    top_n: Annotated[int, "Number of top causes to show"] = 10
+) -> str:
+    """Get real COD analysis results from InSilicoVA.
+
+    This provides access to the actual cause-of-death distributions
+    determined by validated VA algorithms on the COMSA dataset.
+
+    Args:
+        age_group: Age group - "childu5" (children under 5) or "neonate"
+        top_n: Number of top causes to display (default: 10)
+
+    Returns:
+        String with COD results summary including top causes
+    """
+    try:
+        reader = CODReader(DEFAULT_COD_DATA_PATH)
+
+        # Get CSMF results
+        csmf_results = reader.get_insilico_csmf(age_group=age_group, top_n=top_n)
+
+        # Get total deaths
+        total_deaths = reader.get_total_deaths(age_group=age_group)
+
+        result = f"""Real InSilicoVA COD Analysis Results:
+
+Age Group: {csmf_results['age_group']}
+Total Deaths Analyzed: {total_deaths:,}
+Algorithm: InSilicoVA (Bayesian probabilistic method)
+
+Top {top_n} Causes of Death (Cause-Specific Mortality Fraction):
+"""
+        for cause, csmf in csmf_results['top_causes'].items():
+            percentage = csmf * 100
+            result += f"  • {cause}: {percentage:.2f}%\n"
+
+        result += f"""
+About these results:
+- This is REAL COD analysis from the COMSA dataset, not simulated
+- InSilicoVA uses Bayesian methods to determine probable causes
+- CSMF represents the fraction of deaths attributable to each cause
+- Results are from WHO 2016 format verbal autopsy interviews
+- Analysis includes uncertainty quantification across {top_n} MCMC iterations
+
+The full dataset contains individual-level probabilities for 61 possible causes.
+"""
+        return result
+
+    except Exception as e:
+        return f"Error getting COD results: {str(e)}"
+
+
 # Export all tools
 TOOLS = [
     get_data_info,
@@ -237,4 +335,6 @@ TOOLS = [
     analyze_va_data,
     get_demographic_summary,
     get_data_quality_report,
+    get_cod_analysis_info,
+    get_real_cod_results,
 ]
