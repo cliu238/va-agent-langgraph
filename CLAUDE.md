@@ -1,0 +1,3 @@
+- Always use uv for Python package management
+- Keep code simple
+- read @ORGANIZATION.md, follow the file structure style; update @README.md

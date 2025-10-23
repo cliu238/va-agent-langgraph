@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "va-agent": "./src/va_agent/agent/graph.py:create_va_agent"
+  },
+  "env": ".env"
+}
